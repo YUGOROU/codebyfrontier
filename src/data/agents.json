@@ -1,0 +1,58 @@
+[
+  {
+    "id": "claude-code",
+    "name": "Claude Code",
+    "vendor": "Anthropic",
+    "harness": "CLI / IDE 拡張",
+    "note": "Anthropic のエージェント型コーディング CLI。"
+  },
+  {
+    "id": "codex",
+    "name": "Codex",
+    "vendor": "OpenAI",
+    "harness": "CLI / クラウド",
+    "note": "OpenAI のコーディングエージェント。"
+  },
+  {
+    "id": "gemini-cli",
+    "name": "Gemini CLI",
+    "vendor": "Google",
+    "harness": "CLI",
+    "note": "Google のモデルを用いるターミナルエージェント。"
+  },
+  {
+    "id": "kimi",
+    "name": "Kimi",
+    "vendor": "Moonshot AI",
+    "harness": "CLI",
+    "note": "Moonshot AI のモデルを用いるコーディングエージェント。"
+  },
+  {
+    "id": "deepseek",
+    "name": "DeepSeek",
+    "vendor": "DeepSeek",
+    "harness": "CLI / API",
+    "note": "DeepSeek のモデルを用いるコーディングエージェント。"
+  },
+  {
+    "id": "cursor",
+    "name": "Cursor",
+    "vendor": "Anysphere",
+    "harness": "エディタ",
+    "note": "エディタ統合型のエージェント。"
+  },
+  {
+    "id": "copilot",
+    "name": "GitHub Copilot",
+    "vendor": "GitHub",
+    "harness": "エディタ / クラウド",
+    "note": "エージェントモードを含むコーディング支援。"
+  },
+  {
+    "id": "vibe",
+    "name": "Vibe",
+    "vendor": "Mistral AI",
+    "harness": "CLI",
+    "note": "Mistral AI のコーディングエージェント。"
+  }
+]

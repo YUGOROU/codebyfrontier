@@ -1,0 +1,45 @@
+name: エージェントを追加する
+description: 許可リストにエージェントを追加する提案
+title: 'agent: '
+labels: ['agents']
+body:
+  - type: input
+    id: name
+    attributes:
+      label: 名前
+      placeholder: Claude Code
+    validations:
+      required: true
+
+  - type: input
+    id: id
+    attributes:
+      label: id（スラッグ）
+      description: 小文字のケバブケース。バッジの URL になります。
+      placeholder: claude-code
+    validations:
+      required: true
+
+  - type: input
+    id: vendor
+    attributes:
+      label: 提供元
+      placeholder: Anthropic
+    validations:
+      required: true
+
+  - type: input
+    id: harness
+    attributes:
+      label: 実行形態
+      placeholder: CLI / IDE 拡張
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: 追加の理由
+      description: 自律的にリポジトリを編集できるコーディングエージェントであることを示してください。研究プレビューや派生フォークは提供元を明記してください。
+    validations:
+      required: true

@@ -1,0 +1,43 @@
+---
+import Mark from './Mark.astro';
+import { SITE, PATHS } from '../lib/site';
+
+const path = Astro.url.pathname;
+const current = (href: string): 'page' | undefined =>
+  path === href || path === href.replace(/\/$/, '') ? 'page' : undefined;
+
+interface NavLink {
+  href: string;
+  label: string;
+  current?: 'page' | undefined;
+}
+
+const links: NavLink[] = [
+  { href: `${PATHS.home}#badges`, label: 'バッジ' },
+  { href: PATHS.agents, label: 'エージェント', current: current(PATHS.agents) },
+  { href: PATHS.spec, label: '仕様', current: current(PATHS.spec) },
+  { href: PATHS.registry, label: 'レジストリ', current: current(PATHS.registry) },
+];
+---
+
+<header class="masthead">
+  <div class="wrap masthead__inner">
+    <a class="brand" href={PATHS.home}>
+      <Mark size={25} class="brand__mark" />
+      <span>{SITE.name}</span>
+    </a>
+    <nav class="nav" aria-label="主要">
+      {links.map((link) => (
+        <a href={link.href} aria-current={link.current}>
+          {link.label}
+        </a>
+      ))}
+      <a class="nav__secondary" href={PATHS.brand} aria-current={current(PATHS.brand)}>
+        ブランド
+      </a>
+      <a href={SITE.repo} rel="noopener noreferrer" target="_blank">
+        GitHub<span aria-hidden="true"> ↗</span>
+      </a>
+    </nav>
+  </div>
+</header>

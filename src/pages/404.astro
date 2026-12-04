@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import { PATHS } from '../lib/site';
+---
+
+<Base
+  title="ページが見つかりません"
+  description="要求されたページは存在しません。バッジの URL の場合は、未登録か有効期限が切れている可能性があります。"
+  path="/404/"
+>
+  <section class="notfound">
+    <div class="wrap notfound__inner">
+      <Mark size={56} />
+      <p class="notfound__code">404 NOT FOUND</p>
+      <h1>ページが見つかりません。</h1>
+      <p class="section-lead">
+        URL が変わったか、まだ存在しません。バッジの URL
+        を開いた場合は、レジストリに未登録か、有効期限が切れている可能性があります。検証済みバッジは
+        365 日で失効します。
+      </p>
+      <div class="actions">
+        <a class="pill" href={PATHS.home}>
+          トップへ
+          <span class="pill__arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+        <a class="pill pill--ghost" href={PATHS.registry}>
+          レジストリ
+          <span class="pill__arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+        <a class="pill pill--ghost" href={PATHS.agents}>
+          対応エージェント
+          <span class="pill__arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

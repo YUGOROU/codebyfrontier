@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+import Badge from '../components/Badge.astro';
+import { AGENTS } from '../data/agents';
+import { SITE, PATHS } from '../lib/site';
+import { declarationSnippet, declarationImageUrl } from '../lib/snippets';
+---
+
+<Base
+  title="対応エージェント"
+  description="Code By Frontier のバッジを発行できるコーディングエージェントの一覧と、そのまま貼れる Markdown。"
+  path={PATHS.agents}
+>
+  <section class="band band--tight">
+    <div class="wrap">
+      <p class="eyebrow">Supported Agents</p>
+      <h1>対応エージェント</h1>
+      <p class="section-lead">
+        {AGENTS.length} 種類のエージェントを許可リストに入れています。バッジは種類ごとに固定の URL
+        で配信するので、 Markdown をそのまま貼れます。一覧に無いエージェントの追加は Pull Request
+        で受け付けます。
+      </p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">エージェント</th>
+              <th scope="col">提供元</th>
+              <th scope="col">実行形態</th>
+              <th scope="col">バッジ</th>
+              <th scope="col">Markdown</th>
+            </tr>
+          </thead>
+          <tbody>
+            {AGENTS.map((agent) => {
+              const snippet = declarationSnippet(agent.id, 'markdown');
+              return (
+                <tr id={agent.id}>
+                  <th scope="row">
+                    <span class="nowrap">{agent.name}</span>
+                    <div class="mono muted small">{agent.id}</div>
+                  </th>
+                  <td class="muted nowrap">{agent.vendor}</td>
+                  <td class="muted nowrap">{agent.harness}</td>
+                  <td>
+                    <Badge message={agent.name} />
+                  </td>
+                  <td>
+                    <code class="mono muted small">/badges/{agent.id}.svg</code>
+                    <div class="mt-xs">
+                      <button
+                        type="button"
+                        class="pill pill--ghost pill--small"
+                        data-copy={snippet}
+                      >
+                        Markdown をコピー
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <p class="hint mt-1">
+        画像だけが必要な場合は <code>{declarationImageUrl('claude-code')}</code>{' '}
+        のように直接参照できます。
+      </p>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="add-title">
+    <div class="wrap">
+      <h2 id="add-title">一覧に追加する</h2>
+      <p class="section-lead">
+        <code>src/data/agents.json</code> に 1
+        エントリ足すと、バッジ画像・Markdown・レジストリの検証対象が同時に増えます。追加の条件は次のとおりです。
+      </p>
+      <ul class="panel__list measure">
+        <li>自律的にリポジトリを編集できるコーディングエージェントであること。</li>
+        <li>提供元が判別できること（研究プレビューや派生フォークは、提供元を明記すること）。</li>
+        <li>名前が既存のエントリと衝突しないこと。</li>
+      </ul>
+      <div class="pager">
+        <a
+          class="pill pill--ghost pill--small"
+          href={`${SITE.repo}/blob/main/CONTRIBUTING.md`}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          追加の手順
+          <span class="pill__arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+        <a class="pill pill--ghost pill--small" href={PATHS.spec}>
+          仕様
+          <span class="pill__arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <p class="visually-hidden" role="status" aria-live="polite" data-status></p>
+</Base>

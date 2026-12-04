@@ -1,0 +1,42 @@
+{
+  "name": "codebyfrontier",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Code By Frontier — フロンティアのコーディングエージェントで書かれたことを示すバッジと検証レジストリ",
+  "homepage": "https://codebyfrontier.yugoito.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YUGOROU/codebyfrontier.git"
+  },
+  "license": "MIT",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "assets": "node scripts/generate-assets.mjs",
+    "verify:registry": "node scripts/verify-registry.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@eslint/js": "^10.0.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "prettier": "^3.10.2",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

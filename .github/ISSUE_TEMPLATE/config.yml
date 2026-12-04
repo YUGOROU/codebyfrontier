@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: セキュリティ上の問題
+    url: https://github.com/YUGOROU/codebyfrontier/security/advisories/new
+    about: 公開の Issue ではなく、非公開の脆弱性報告を使ってください。
+  - name: 仕様
+    url: https://codebyfrontier.yugoito.dev/spec/
+    about: バッジの URL、trailer の文法、レジストリのスキーマ。

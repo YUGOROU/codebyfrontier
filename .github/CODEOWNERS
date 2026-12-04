@@ -1,0 +1,6 @@
+* @YUGOROU
+
+# レジストリと許可リストは、レビューなしでマージされないようにする。
+/src/data/registry.json @YUGOROU
+/src/data/agents.json @YUGOROU
+/src/data/policy.json @YUGOROU

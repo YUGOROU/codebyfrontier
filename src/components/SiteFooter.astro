@@ -1,0 +1,24 @@
+---
+import { SITE, PATHS } from '../lib/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <p>
+      © {year} {SITE.name} · MIT
+    </p>
+    <nav class="site-footer__links" aria-label="フッター">
+      <a href={PATHS.spec}>仕様</a>
+      <a href={PATHS.registry}>レジストリ</a>
+      <a href={PATHS.brand}>ブランド</a>
+      <a href={`${SITE.repo}/blob/main/SECURITY.md`} rel="noopener noreferrer" target="_blank">
+        セキュリティ
+      </a>
+      <a href={SITE.repo} rel="noopener noreferrer" target="_blank">
+        GitHub ↗
+      </a>
+    </nav>
+  </div>
+</footer>

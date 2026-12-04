@@ -1,0 +1,275 @@
+---
+import Base from '../layouts/Base.astro';
+import Badge from '../components/Badge.astro';
+import Studio from '../components/Studio.astro';
+import { AGENTS } from '../data/agents';
+import { SITE, PATHS, TRAILER_RATIO_FLOOR, ATTESTATION_TTL_DAYS } from '../lib/site';
+
+const registrySample = `{
+  "owner": "YUGOROU",
+  "repo": "codebyfrontier",
+  "agentId": "vibe",
+  "model": "Mistral Vibe",
+  "harness": "vibe-cli",
+  "commit": "9f2c…（40 桁の SHA）",
+  "trailerRatio": 1,
+  "verifiedAt": "2026-12-04",
+  "expiresAt": "2027-12-04",
+  "evidence": "https://github.com/YUGOROU/codebyfrontier/commits/main"
+}`;
+---
+
+<Base title={SITE.name} description={SITE.description} path={PATHS.home}>
+  <section class="hero">
+    <div class="wrap hero__inner">
+      <p class="eyebrow">Professional Work, Provably</p>
+      <h1>
+        <span class="nowrap">フロンティアの</span>
+        <span class="nowrap">エージェントで</span>
+        <span class="nowrap">書かれたことを、</span>
+        <span class="nowrap">示す。</span>
+      </h1>
+      <p class="hero__lead">
+        Code By Frontier
+        は、主要なコーディングエージェントで書かれたリポジトリに貼るバッジと、その主張を検証して公開する小さなレジストリです。宣言バッジは
+        1 行の Markdown で貼れます。検証済みバッジは、コミットに残した記録に紐づきます。
+      </p>
+      <div class="actions">
+        <a class="pill" href="#badges">
+          バッジを貼る
+          <span class="pill__arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+        <a class="pill pill--ghost" href={PATHS.spec}>
+          検証の仕組み
+          <span class="pill__arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </div>
+      <p class="eyebrow eyebrow--wide">{AGENTS.length} agents · 2 tiers · MIT</p>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="tiers-title">
+    <div class="wrap">
+      <p class="eyebrow">Two Tiers</p>
+      <h2 id="tiers-title">宣言と、検証は別物です。</h2>
+      <p class="section-lead">
+        同じ見た目で貼れてしまうと意味が薄れるため、検証済みバッジは色と記号を変えています。どちらも同じサイトで発行し、意味の違いは仕様に書いています。
+      </p>
+
+      <div class="grid-2">
+        <article class="panel">
+          <div class="panel__head">
+            <h3 class="panel__title">宣言バッジ</h3>
+            <span class="panel__meta">Declaration</span>
+          </div>
+          <div class="badge-preview">
+            <Badge message="Claude Code" />
+          </div>
+          <p class="panel__body">
+            自己申告です。誰でも貼れます。審査はありません。リポジトリをどのエージェントで書いたかの記録として使えます。
+          </p>
+          <ul class="panel__list">
+            <li>審査なし・即時</li>
+            <li>有効期限なし</li>
+            <li>内容の責任は貼った人にあります</li>
+          </ul>
+        </article>
+
+        <article class="panel panel--filled">
+          <div class="panel__head">
+            <h3 class="panel__title">検証済みバッジ</h3>
+            <span class="panel__meta">Attested</span>
+          </div>
+          <div class="badge-preview">
+            <Badge message="Claude Code" tone="attested" />
+          </div>
+          <p class="panel__body">
+            レジストリに登録されたリポジトリだけが発行できます。コミットに残した
+            trailer、許可リストのエージェント名、対象コミットの実在を確認します。
+          </p>
+          <ul class="panel__list">
+            <li>PR レビューを経た登録のみ</li>
+            <li>有効期限は {ATTESTATION_TTL_DAYS} 日</li>
+            <li>確認した内容は JSON で公開</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="badges" aria-labelledby="badges-title">
+    <div class="wrap">
+      <p class="eyebrow">Badges</p>
+      <h2 id="badges-title">1 行で貼る。</h2>
+      <p class="section-lead">
+        エージェントを選ぶと Markdown が出ます。README でも、docs
+        でも、社内のドキュメントでも同じです。
+      </p>
+      <Studio />
+      <p class="hint mt-1">
+        バッジ画像はこのサイトが配信します。shields.io の CDN に依存しません。
+      </p>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="agents-title">
+    <div class="wrap">
+      <p class="eyebrow">Supported</p>
+      <h2 id="agents-title">対応エージェント</h2>
+      <p class="section-lead">
+        バッジを発行できるエージェントの一覧です。ここに無い名前を持つ登録は検証で弾きます。一覧の追加は
+        Pull Request で受け付けています。
+      </p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">エージェント</th>
+              <th scope="col">提供元</th>
+              <th scope="col">実行形態</th>
+              <th scope="col">バッジ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {AGENTS.map((agent) => (
+              <tr>
+                <td>{agent.name}</td>
+                <td class="muted nowrap">{agent.vendor}</td>
+                <td class="muted nowrap">{agent.harness}</td>
+                <td>
+                  <Badge message={agent.name} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <a class="pill pill--ghost pill--small" href={PATHS.agents}>
+          すべてのコピー用 Markdown
+          <span class="pill__arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="attestation-title">
+    <div class="wrap">
+      <p class="eyebrow">Attestation</p>
+      <h2 id="attestation-title">何を確認しているか。</h2>
+      <p class="section-lead">
+        検証は魔法ではありません。確認できるのは「そのリポジトリのコミットに、このエージェントを使ったという記録が残っている」ところまでです。それ以上を名乗らないために、仕様を短く保っています。
+      </p>
+
+      <div class="grid-2">
+        <div class="panel">
+          <p class="panel__meta">Step 01</p>
+          <h3 class="panel__title">trailer を書く</h3>
+          <p class="panel__body">コミットメッセージの末尾に 1 行足します。</p>
+          <div class="codeblock">
+            <pre><code>Code-By-Frontier: agent=claude-code; model=claude-opus-4-5; harness=cli</code></pre>
+          </div>
+        </div>
+
+        <div class="panel">
+          <p class="panel__meta">Step 02</p>
+          <h3 class="panel__title">レジストリに登録する</h3>
+          <p class="panel__body">
+            対象コミット、trailer 付きの比率、証跡を 1 エントリにまとめて Pull Request を出します。
+          </p>
+          <div class="codeblock">
+            <pre><code>{registrySample}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel mt-1">
+        <p class="panel__meta">Step 03</p>
+        <h3 class="panel__title">検証して公開する</h3>
+        <p class="panel__body">
+          CI が形式・許可リスト・期限・重複を確認します。trailer 付きコミットの比率が
+          {Math.round(TRAILER_RATIO_FLOOR * 100)}% を下回る場合は登録できません。
+          公開後はバッジ画像と JSON がレジストリから生成されます。
+        </p>
+        <ul class="panel__list">
+          <li>
+            形式と SHA の検査: <code>npm run verify:registry</code>
+          </li>
+          <li>人間による証跡の確認: Pull Request のレビュー</li>
+          <li>失効: 期限切れのエントリはバッジも JSON も 404 になる</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="limits-title">
+    <div class="wrap">
+      <p class="eyebrow">Limits</p>
+      <h2 id="limits-title">このバッジが保証しないこと。</h2>
+      <p class="section-lead">
+        バッジは主張を整理する道具であって、品質の証明ではありません。過剰に読まれないよう、限界も同じサイトに書きます。
+      </p>
+      <ul class="panel__list measure">
+        <li>コードの品質・セキュリティ・保守性そのもの。</li>
+        <li>人間が関与していないこと。レビューや手直しは普通にあり得ます。</li>
+        <li>宣言バッジの内容。審査のない自己申告です。</li>
+        <li>将来の状態。検証済みバッジは {ATTESTATION_TTL_DAYS} 日で失効します。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="self-title">
+    <div class="wrap">
+      <p class="eyebrow">Self-applied</p>
+      <h2 id="self-title">このサイト自身について。</h2>
+      <p class="section-lead">
+        このサイトもレジストリに登録し、同じバッジを貼っています。ルールを自分に適用しない仕組みは信用されないため、ビルドと運用も同じ基準で動かしています。
+      </p>
+      <div class="grid-2">
+        <div class="panel">
+          <h3 class="panel__title">実装</h3>
+          <ul class="panel__list">
+            <li>静的 HTML/CSS と小さな JS のみ。サーバー処理はありません。</li>
+            <li>外部フォント・解析タグ・CDN を読み込みません。</li>
+            <li>本番のみ CSP を meta で付与し、外部への通信を絞ります。</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3 class="panel__title">運用</h3>
+          <ul class="panel__list">
+            <li>CI で型検査・lint・format・レジストリ整合性を確認。</li>
+            <li>依存の更新は Dependabot 経由でレビュー。</li>
+            <li>脆弱性の報告は SECURITY.md の手順へ。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="pager">
+        <a class="pill pill--ghost pill--small" href={PATHS.spec}>
+          仕様を読む
+          <span class="pill__arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+        <a
+          class="pill pill--ghost pill--small"
+          href={SITE.repo}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          ソース
+          <span class="pill__arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

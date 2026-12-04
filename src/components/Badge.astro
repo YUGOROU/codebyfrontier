@@ -1,0 +1,13 @@
+---
+import { renderBadge, type BadgeTone } from '../lib/badge';
+
+interface Props {
+  message: string;
+  tone?: BadgeTone;
+  label?: string;
+}
+
+const { message, tone = 'declaration', label } = Astro.props;
+---
+
+<Fragment set:html={renderBadge({ message, tone, label })} />

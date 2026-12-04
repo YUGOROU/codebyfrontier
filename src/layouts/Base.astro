@@ -1,0 +1,88 @@
+---
+import '../styles/global.css';
+import Masthead from '../components/Masthead.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { SITE, PATHS } from '../lib/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** canonical に使うパス。省略時は現在のパス。 */
+  path?: string;
+}
+
+const { title, description = SITE.description, path } = Astro.props;
+
+const current = path ?? Astro.url.pathname;
+const canonical = new URL(current, SITE.url).href;
+const ogImage = new URL('/ogp.png', SITE.url).href;
+const suffix = current === PATHS.home ? '' : ` — ${SITE.name}`;
+const pageTitle = `${title}${suffix}`;
+
+// 外部リソースを読み込まない構成。shields.io のバッジ画像だけを例外にする。
+const csp = [
+  "default-src 'self'",
+  "img-src 'self' data: https://img.shields.io",
+  "style-src 'self'",
+  "script-src 'self'",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+].join('; ');
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link
+      rel="alternate"
+      type="application/json"
+      href="/attestations/index.json"
+      title="attestation index"
+    />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      本文へ
+    </a>
+    <Masthead />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter />
+    <script>
+      import '../scripts/copy';
+    </script>
+  </body>
+</html>

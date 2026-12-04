@@ -1,0 +1,218 @@
+---
+import { AGENTS, getAgent } from '../data/agents';
+import { publishedAttestations } from '../data/registry';
+import Badge from './Badge.astro';
+import { declarationSnippet, attestedSnippet, attestedEndpointSnippet } from '../lib/snippets';
+
+const first = AGENTS[0]!;
+const registered = publishedAttestations()[0];
+const defaultOwner = registered?.owner ?? 'YUGOROU';
+const defaultRepo = registered?.repo ?? 'codebyfrontier';
+const attestedMessage = registered
+  ? (getAgent(registered.agentId)?.name ?? registered.agentId)
+  : 'verified';
+---
+
+<div class="studio" data-studio>
+  <div class="studio__tabs" role="tablist" aria-label="バッジの種類">
+    <button
+      type="button"
+      class="studio__tab"
+      role="tab"
+      id="tab-declaration"
+      aria-selected="true"
+      aria-controls="panel-declaration"
+    >
+      宣言バッジ
+    </button>
+    <button
+      type="button"
+      class="studio__tab"
+      role="tab"
+      id="tab-attested"
+      aria-selected="false"
+      aria-controls="panel-attested"
+      tabindex="-1"
+    >
+      検証済みバッジ
+    </button>
+  </div>
+
+  <div class="studio__body">
+    <section id="panel-declaration" role="tabpanel" aria-labelledby="tab-declaration" class="stack">
+      <div class="field-row">
+        <label class="field" for="studio-agent">
+          エージェント
+          <select id="studio-agent" data-agent>
+            {AGENTS.map((agent) => (
+              <option value={agent.id}>{agent.name}</option>
+            ))}
+          </select>
+        </label>
+        <span class="hint">審査はありません。自己申告のバッジです。</span>
+      </div>
+
+      <div class="badge-preview">
+        {AGENTS.map((agent, index) => (
+          <div data-preview={agent.id} hidden={index !== 0}>
+            <Badge message={agent.name} />
+          </div>
+        ))}
+      </div>
+
+      <div class="codeblock">
+        <button type="button" class="copy" data-copy>
+          コピー
+        </button>
+        <pre><code data-snippet="declaration-markdown">{declarationSnippet(first.id, 'markdown')}</code></pre>
+      </div>
+
+      <details>
+        <summary class="hint">ほかの形式（HTML / 画像 URL）</summary>
+        <div class="stack details-body">
+          <div class="codeblock">
+            <button type="button" class="copy" data-copy>
+              コピー
+            </button>
+            <pre><code data-snippet="declaration-html">{declarationSnippet(first.id, 'html')}</code></pre>
+          </div>
+          <div class="codeblock">
+            <button type="button" class="copy" data-copy>
+              コピー
+            </button>
+            <pre><code data-snippet="declaration-url">{declarationSnippet(first.id, 'url')}</code></pre>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section
+      id="panel-attested"
+      role="tabpanel"
+      aria-labelledby="tab-attested"
+      class="stack"
+      hidden
+    >
+      <div class="field-row">
+        <label class="field" for="studio-owner">
+          owner
+          <input
+            id="studio-owner"
+            data-owner
+            value={defaultOwner}
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </label>
+        <label class="field" for="studio-repo">
+          repo
+          <input
+            id="studio-repo"
+            data-repo
+            value={defaultRepo}
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </label>
+      </div>
+
+      <div class="badge-preview">
+        <Badge message={attestedMessage} tone="attested" />
+      </div>
+
+      <p class="hint">
+        バッジはレジストリに登録されたリポジトリでだけ表示されます。未登録のパスは 404
+        を返します。登録は
+        <a href="/registry/">レジストリ</a>への Pull Request で行います。
+      </p>
+
+      <div class="codeblock">
+        <button type="button" class="copy" data-copy>
+          コピー
+        </button>
+        <pre><code data-snippet="attested-markdown">{attestedSnippet(defaultOwner, defaultRepo, 'markdown')}</code></pre>
+      </div>
+
+      <details>
+        <summary class="hint">shields.io の endpoint バッジを使う</summary>
+        <div class="stack details-body">
+          <p class="hint">
+            shields.io 側で描画します。自前 SVG と同じ内容を、レジストリの JSON から生成します。
+          </p>
+          <div class="codeblock">
+            <button type="button" class="copy" data-copy>
+              コピー
+            </button>
+            <pre><code data-snippet="attested-endpoint">{attestedEndpointSnippet(defaultOwner, defaultRepo)}</code></pre>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <p class="visually-hidden" role="status" aria-live="polite" data-status></p>
+  </div>
+</div>
+
+<script>
+  import { declarationSnippet, attestedSnippet, attestedEndpointSnippet } from '../lib/snippets';
+
+  const studio = document.querySelector<HTMLElement>('[data-studio]');
+
+  if (studio) {
+    const tabs = Array.from(studio.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(studio.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+    const select = studio.querySelector<HTMLSelectElement>('[data-agent]');
+    const ownerInput = studio.querySelector<HTMLInputElement>('[data-owner]');
+    const repoInput = studio.querySelector<HTMLInputElement>('[data-repo]');
+
+    const setSnippet = (name: string, value: string) => {
+      const node = studio.querySelector<HTMLElement>(`[data-snippet="${name}"]`);
+      if (node) node.textContent = value;
+    };
+
+    const updateDeclaration = () => {
+      const id = select?.value ?? '';
+      setSnippet('declaration-markdown', declarationSnippet(id, 'markdown'));
+      setSnippet('declaration-html', declarationSnippet(id, 'html'));
+      setSnippet('declaration-url', declarationSnippet(id, 'url'));
+      studio.querySelectorAll<HTMLElement>('[data-preview]').forEach((node) => {
+        node.hidden = node.dataset.preview !== id;
+      });
+    };
+
+    const updateAttested = () => {
+      const owner = ownerInput?.value.trim() || 'owner';
+      const repo = repoInput?.value.trim() || 'repo';
+      setSnippet('attested-markdown', attestedSnippet(owner, repo, 'markdown'));
+      setSnippet('attested-endpoint', attestedEndpointSnippet(owner, repo));
+    };
+
+    const activate = (index: number) => {
+      tabs.forEach((tab, i) => {
+        const selected = i === index;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        const panel = panels[i];
+        if (panel) panel.hidden = !selected;
+      });
+      tabs[index]?.focus();
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(index));
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        const next =
+          event.key === 'ArrowRight'
+            ? (index + 1) % tabs.length
+            : (index - 1 + tabs.length) % tabs.length;
+        activate(next);
+      });
+    });
+
+    select?.addEventListener('change', updateDeclaration);
+    ownerInput?.addEventListener('input', updateAttested);
+    repoInput?.addEventListener('input', updateAttested);
+  }
+</script>

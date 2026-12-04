@@ -1,0 +1,84 @@
+name: レジストリに登録する
+description: 検証済みバッジの発行を依頼する
+title: 'registry: '
+labels: ['registry']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        登録は `src/data/registry.json` への Pull Request で行います。この Issue は事前相談と証跡の確認に使います。
+        条件は[仕様](https://codebyfrontier.yugoito.dev/spec/)の 6〜8 節にあります。
+
+  - type: input
+    id: repo
+    attributes:
+      label: リポジトリ
+      placeholder: owner/repo
+    validations:
+      required: true
+
+  - type: dropdown
+    id: agent
+    attributes:
+      label: エージェント
+      options:
+        - Claude Code
+        - Codex
+        - Gemini CLI
+        - Kimi
+        - DeepSeek
+        - Cursor
+        - GitHub Copilot
+        - Vibe
+        - その他（許可リストへの追加が必要）
+    validations:
+      required: true
+
+  - type: input
+    id: model
+    attributes:
+      label: モデル
+      placeholder: claude-opus-4-5 / gpt-5-codex / mistral-large など
+    validations:
+      required: true
+
+  - type: input
+    id: harness
+    attributes:
+      label: 実行形態
+      placeholder: cli / vibe-cli / ide
+    validations:
+      required: true
+
+  - type: input
+    id: commit
+    attributes:
+      label: 検証対象のコミット
+      description: 40 桁の SHA
+    validations:
+      required: true
+
+  - type: input
+    id: ratio
+    attributes:
+      label: trailer 付きコミットの比率
+      description: 0–1 の数値。0.9 以上が必要です。
+      placeholder: '0.96'
+    validations:
+      required: true
+
+  - type: input
+    id: evidence
+    attributes:
+      label: 証跡の URL
+      description: コミット、PR、比較ビューのいずれか（https）
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: 補足
+      description: 人間の関与、レビュー体制、trailer が付いていないコミットの理由など。
+    validations:
+      required: false

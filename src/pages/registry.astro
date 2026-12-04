@@ -1,0 +1,273 @@
+---
+import Base from '../layouts/Base.astro';
+import Badge from '../components/Badge.astro';
+import { getAgent } from '../data/agents';
+import {
+  ATTESTATIONS,
+  attestationStatus,
+  publishedAttestations,
+  type AttestationStatus,
+} from '../data/registry';
+import { ATTESTATION_TTL_DAYS, PATHS, SITE, TRAILER_RATIO_FLOOR } from '../lib/site';
+import { attestationFeedUrl, attestedSnippet } from '../lib/snippets';
+
+const now = new Date();
+const published = publishedAttestations(now);
+const pending = ATTESTATIONS.filter((entry) => attestationStatus(entry, now) !== 'published');
+
+const STATUS_LABEL: Record<AttestationStatus, string> = {
+  published: '配信中',
+  pending: 'コミット未確定',
+  'unknown-agent': '許可リスト外のエージェント',
+  invalid: '形式が不正',
+  expired: '期限切れ',
+};
+
+const indexUrl = `${SITE.url}/attestations/index.json`;
+const repoUrl = (owner: string, repo: string) => `https://github.com/${owner}/${repo}`;
+const commitUrl = (owner: string, repo: string, sha: string) =>
+  `https://github.com/${owner}/${repo}/commit/${sha}`;
+const shortSha = (sha: string) => sha.slice(0, 7);
+---
+
+<Base
+  title="レジストリ"
+  description="検証済みバッジを発行しているリポジトリの一覧と、バッジ・JSON の配信 URL。"
+  path={PATHS.registry}
+>
+  <section class="band band--tight">
+    <div class="wrap">
+      <p class="eyebrow">Registry</p>
+      <h1>レジストリ</h1>
+      <p class="section-lead">
+        検証を経てバッジを発行しているリポジトリの一覧です。登録は Pull Request のみで受け付け、
+        マージ後にバッジと JSON が生成されます。有効期限は検証日から {ATTESTATION_TTL_DAYS} 日で、
+        期限を過ぎたものは自動的に配信を止めます。
+      </p>
+      <p class="hint mt-1">
+        配信中 {published.length} 件 · 登録 {ATTESTATIONS.length} 件 · trailer 比率の下限{' '}
+        {Math.round(TRAILER_RATIO_FLOOR * 100)}%
+      </p>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="published-title">
+    <div class="wrap">
+      <p class="eyebrow">Attested</p>
+      <h2 id="published-title">配信中のエントリ</h2>
+
+      {published.length > 0 ? (
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">リポジトリ</th>
+                <th scope="col">エージェント</th>
+                <th scope="col">モデル</th>
+                <th scope="col">実行形態</th>
+                <th scope="col">コミット</th>
+                <th scope="col">検証日</th>
+                <th scope="col">期限</th>
+                <th scope="col">バッジ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {published.map((entry) => {
+                const agent = getAgent(entry.agentId);
+                return (
+                  <tr>
+                    <th scope="row">
+                      <a
+                        href={repoUrl(entry.owner, entry.repo)}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                      >
+                        {entry.owner}/{entry.repo}
+                      </a>
+                    </th>
+                    <td>{agent?.name ?? entry.agentId}</td>
+                    <td class="muted">{entry.model}</td>
+                    <td class="muted">{entry.harness}</td>
+                    <td>
+                      <a
+                        class="mono"
+                        href={commitUrl(entry.owner, entry.repo, entry.commit)}
+                        rel="noopener noreferrer"
+                        target="_blank"
+                        title={entry.commit}
+                      >
+                        {shortSha(entry.commit)}
+                      </a>
+                    </td>
+                    <td class="mono muted">{entry.verifiedAt}</td>
+                    <td class="mono muted">{entry.expiresAt}</td>
+                    <td>
+                      <Badge message={agent?.name ?? entry.agentId} tone="attested" />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div class="panel mt-1">
+          <h3 class="panel__title">まだ配信中のエントリはありません。</h3>
+          <p class="panel__body">
+            レジストリは空の状態から始まります。最初の登録は Pull Request
+            で行います。登録がマージされると、このページとバッジ、JSON が同時に生成されます。
+          </p>
+        </div>
+      )}
+
+      {pending.length > 0 && (
+        <div class="panel panel--filled mt-1">
+          <div class="panel__head">
+            <h3 class="panel__title">配信前のエントリ</h3>
+            <span class="panel__meta">{pending.length} 件</span>
+          </div>
+          <p class="panel__body">
+            レジストリには載っているが、条件を満たしていないためバッジを発行していないものです。理由が解消されると次のビルドで配信されます。
+          </p>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">リポジトリ</th>
+                  <th scope="col">エージェント</th>
+                  <th scope="col">状態</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pending.map((entry) => (
+                  <tr>
+                    <th scope="row" class="mono">
+                      {entry.owner}/{entry.repo}
+                    </th>
+                    <td class="muted">{getAgent(entry.agentId)?.name ?? entry.agentId}</td>
+                    <td>
+                      <span class="tag">{STATUS_LABEL[attestationStatus(entry, now)]}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="feed-title">
+    <div class="wrap">
+      <p class="eyebrow">Feed</p>
+      <h2 id="feed-title">機械から読む</h2>
+      <p class="section-lead">
+        レジストリは JSON でも配信しています。shields.io の endpoint バッジはこの JSON
+        を読みます。一覧は全件、リポジトリごとの JSON は 1 件だけを含みます。
+      </p>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel__head">
+            <h3 class="panel__title">一覧</h3>
+            <span class="panel__meta">index</span>
+          </div>
+          <div class="codeblock">
+            <button type="button" class="copy" data-copy>
+              コピー
+            </button>
+            <pre><code>{indexUrl}</code></pre>
+          </div>
+          <p class="panel__body">
+            配信中の全エントリと、<code>policy</code>（TTL、比率の下限、許可リストの
+            URL）を含みます。
+          </p>
+        </div>
+
+        <div class="panel">
+          <div class="panel__head">
+            <h3 class="panel__title">リポジトリごと</h3>
+            <span class="panel__meta">endpoint</span>
+          </div>
+          <p class="panel__body">
+            登録済みのリポジトリでは、次の URL が shields.io 互換の JSON を返します。
+          </p>
+          <div class="codeblock">
+            <button type="button" class="copy" data-copy>
+              コピー
+            </button>
+            <pre><code>{attestationFeedUrl(published[0]?.owner ?? 'owner', published[0]?.repo ?? 'repo')}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      {published[0] && (
+        <div class="panel mt-1">
+          <div class="panel__head">
+            <h3 class="panel__title">レジストリから貼る Markdown</h3>
+            <span class="panel__meta">example</span>
+          </div>
+          <div class="codeblock">
+            <button type="button" class="copy" data-copy>
+              コピー
+            </button>
+            <pre><code>{attestedSnippet(published[0].owner, published[0].repo, 'markdown')}</code></pre>
+          </div>
+          <p class="hint">
+            登録済みのリポジトリの例です。自分のリポジトリはトップページの入力欄で作れます。
+          </p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="register-title">
+    <div class="wrap">
+      <p class="eyebrow">Register</p>
+      <h2 id="register-title">登録する</h2>
+      <p class="section-lead">
+        登録は <code>src/data/registry.json</code> への 1 エントリの追加と、その Pull Request です。
+        証跡が確認できるまでマージしません。
+      </p>
+      <ul class="panel__list measure">
+        <li>コミットメッセージに trailer を書く（仕様の 5 節）。</li>
+        <li>検証対象のコミット SHA、比率、証跡の URL をエントリに書く。</li>
+        <li>CI の検査とレビューを通す。比率は {Math.round(TRAILER_RATIO_FLOOR * 100)}% 以上。</li>
+        <li>{ATTESTATION_TTL_DAYS} 日ごとに再検証して更新する。</li>
+      </ul>
+      <div class="pager">
+        <a class="pill pill--ghost pill--small" href={PATHS.spec}>
+          仕様を読む
+          <span class="pill__arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+        <a
+          class="pill pill--ghost pill--small"
+          href={`${SITE.repo}/issues/new?template=registry.yml`}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          登録を相談する
+          <span class="pill__arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+        <a
+          class="pill pill--ghost pill--small"
+          href={`${SITE.repo}/blob/main/CONTRIBUTING.md`}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          手順書
+          <span class="pill__arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <p class="visually-hidden" role="status" aria-live="polite" data-status></p>
+</Base>

@@ -1,0 +1,14 @@
+[
+  {
+    "owner": "YUGOROU",
+    "repo": "codebyfrontier",
+    "agentId": "vibe",
+    "model": "Mistral Vibe",
+    "harness": "vibe-cli",
+    "commit": "PENDING",
+    "trailerRatio": 1,
+    "verifiedAt": "2026-12-04",
+    "expiresAt": "2027-12-04",
+    "evidence": "https://github.com/YUGOROU/codebyfrontier/commits/main"
+  }
+]

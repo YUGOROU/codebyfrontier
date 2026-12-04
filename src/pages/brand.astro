@@ -1,0 +1,236 @@
+---
+import Base from '../layouts/Base.astro';
+import Mark from '../components/Mark.astro';
+import { PATHS, SITE } from '../lib/site';
+
+const files = [
+  { path: '/logo/mark.svg', label: 'mark.svg', note: 'タイル付き。既定のマーク。' },
+  { path: '/logo/mark-mono.svg', label: 'mark-mono.svg', note: '単色・背景透過。1 色印刷向け。' },
+  {
+    path: '/logo/lockup.svg',
+    label: 'lockup.svg',
+    note: '横組み。文字は環境のフォントで描画されます。',
+  },
+  { path: '/logo/lockup.png', label: 'lockup.png', note: '横組み（2 倍）。見た目が固定されます。' },
+  { path: '/favicon.svg', label: 'favicon.svg', note: '16px 前提。ダークモードで反転します。' },
+  { path: '/icon-512.png', label: 'icon-512.png', note: 'アプリアイコン・OGP 用。' },
+  { path: '/ogp.png', label: 'ogp.png', note: '1200 × 630。SNS カード用。' },
+];
+
+const swatches = [
+  { cls: 'ink', name: 'Ink', hex: '#0a0a0a', use: 'タイル・本文' },
+  { cls: 'paper', name: 'Paper', hex: '#fdfdfb', use: 'グリフ・背景' },
+  { cls: 'paper-2', name: 'Paper 2', hex: '#f6f5f0', use: '面の階調' },
+  { cls: 'leather', name: 'Leather', hex: '#6b4a32', use: '検証済みの印' },
+];
+
+const donts = [
+  '回転・変形・引き伸ばしをしない。',
+  '影・グラデーション・縁取りを足さない。',
+  'タイルとグリフを同系色にしない。コントラストが消えます。',
+  'タイルを外してグリフだけを小さいサイズで使わない。',
+  'ワードマークの字間・書体を変えない。',
+  'バッジと重ねたり、公式の表明であるかのように見せない。',
+];
+---
+
+<Base
+  title="ブランド"
+  description="Code By Frontier のマーク、ロックアップ、色、最小サイズ、禁止事項とダウンロード。"
+  path={PATHS.brand}
+>
+  <section class="band band--tight">
+    <div class="wrap">
+      <p class="eyebrow">Brand</p>
+      <h1>ブランド</h1>
+      <p class="section-lead">
+        マークはブリーフケースです。<code>professional work</code> ——
+        属性ではなく仕事の中身で判断してほしい、という意図を幾何学的に抽象化しました。16px
+        でも留め具が残るように、線ではなく面で組んでいます。
+      </p>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="mark-title">
+    <div class="wrap">
+      <p class="eyebrow">Mark</p>
+      <h2 id="mark-title">マーク</h2>
+      <p class="section-lead">
+        角丸のタイルにグリフを載せた形が基本です。タイルがあるため、明るい面でも暗い面でも反転せずに置けます。
+      </p>
+
+      <div class="logo-grid">
+        <div class="logo-cell">
+          <div class="logo-cell__art">
+            <Mark size={96} />
+          </div>
+          <p class="logo-cell__caption">標準</p>
+        </div>
+        <div class="logo-cell">
+          <div class="logo-cell__art">
+            <Mark size={32} />
+          </div>
+          <p class="logo-cell__caption">32px</p>
+        </div>
+        <div class="logo-cell">
+          <div class="logo-cell__art">
+            <Mark size={16} />
+          </div>
+          <p class="logo-cell__caption">16px</p>
+        </div>
+        <div class="logo-cell">
+          <div class="logo-cell__art">
+            <img src="/logo/mark-mono.svg" alt="単色のマーク" width="96" height="96" />
+          </div>
+          <p class="logo-cell__caption">単色</p>
+        </div>
+        <div class="logo-cell">
+          <div class="logo-cell__art">
+            <img src="/favicon.svg" alt="favicon" width="48" height="48" />
+          </div>
+          <p class="logo-cell__caption">favicon</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="lockup-title">
+    <div class="wrap">
+      <p class="eyebrow">Lockup</p>
+      <h2 id="lockup-title">ロックアップ</h2>
+      <p class="section-lead">
+        マークとワードマークの横組みです。縦組みは用意していません。文字は等幅で組み、字間を開けてタイルと高さを揃えています。
+      </p>
+
+      <div class="logo-cell">
+        <div class="logo-cell__art">
+          <img src="/logo/lockup.png" alt="Code By Frontier" width="640" height="128" />
+        </div>
+        <p class="logo-cell__caption">lockup.png（640 × 128・2 倍）</p>
+      </div>
+
+      <p class="hint mt-1">
+        SVG 版は文字を <code>&lt;text&gt;</code> で持つため、閲覧環境のフォントに依存します。
+        見た目を固定したい場所では PNG を使ってください。
+      </p>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="color-title">
+    <div class="wrap">
+      <p class="eyebrow">Color</p>
+      <h2 id="color-title">色</h2>
+      <p class="section-lead">
+        無彩色と、皮革の色 1
+        つだけです。皮革色は検証済みを意味する場面に限定して使い、宣言バッジや本文の装飾には使いません。
+      </p>
+      <ul class="swatch-list">
+        {swatches.map((s) => (
+          <li class="swatch">
+            <div class={`swatch__chip swatch__chip--${s.cls}`} aria-hidden="true"></div>
+            <div class="swatch__body">
+              <span>{s.name}</span>
+              <span class="muted">{s.hex}</span>
+            </div>
+            <p class="swatch__body">{s.use}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="usage-title">
+    <div class="wrap">
+      <p class="eyebrow">Usage</p>
+      <h2 id="usage-title">使い方</h2>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3 class="panel__title">サイズと余白</h3>
+          <ul class="panel__list">
+            <li>マークの最小サイズは 16px。それより小さい場合は favicon を使う。</li>
+            <li>タイル無しのグリフ単独は 24px 以上。</li>
+            <li>ロックアップの最小幅は 160px。</li>
+            <li>周囲の余白はタイルの高さの 25% 以上空ける。</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3 class="panel__title">置き場所</h3>
+          <ul class="panel__list">
+            <li>README のヘッダー、サイトのヘッダー、スライドの表紙。</li>
+            <li>リポジトリのバッジはバッジを使い、ロゴの代用にしない。</li>
+            <li>検証済みを表す場合は、ロゴではなく検証済みバッジを使う。</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="mt-1">やらないこと</h3>
+      <ul class="rules">
+        {donts.map((text) => (
+          <li>
+            <span class="rules__sign">不可</span>
+            <span>{text}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="files-title">
+    <div class="wrap">
+      <p class="eyebrow">Download</p>
+      <h2 id="files-title">ファイル</h2>
+      <p class="section-lead">
+        サイトと同じ MIT ライセンスで提供します。ただし、Code By Frontier
+        の公式な表明であるかのように見せる用途は許していません。
+      </p>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">ファイル</th>
+              <th scope="col">用途</th>
+              <th scope="col">取得</th>
+            </tr>
+          </thead>
+          <tbody>
+            {files.map((file) => (
+              <tr>
+                <th scope="row">
+                  <code>{file.label}</code>
+                </th>
+                <td class="muted">{file.note}</td>
+                <td>
+                  <a href={file.path} download>
+                    ダウンロード
+                  </a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <a class="pill pill--ghost pill--small" href={PATHS.spec}>
+          仕様
+          <span class="pill__arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+        <a
+          class="pill pill--ghost pill--small"
+          href={`${SITE.repo}/tree/main/public/logo`}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          ファイル一覧
+          <span class="pill__arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

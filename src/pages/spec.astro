@@ -1,0 +1,449 @@
+---
+import Base from '../layouts/Base.astro';
+import { AGENTS } from '../data/agents';
+import { ATTESTATION_TTL_DAYS, PATHS, SITE, TRAILER_RATIO_FLOOR } from '../lib/site';
+
+const version = '1.0';
+const updated = '2026-12-04';
+const ratioPercent = Math.round(TRAILER_RATIO_FLOOR * 100);
+
+const trailerSample = 'Code-By-Frontier: agent=claude-code; model=claude-opus-4-5; harness=cli';
+
+const commitSample = `Add attestation feed and registry validation
+
+レジストリの JSON とバッジをビルド時に生成する。
+
+Code-By-Frontier: agent=vibe; model=Mistral Vibe; harness=vibe-cli`;
+
+const feedSample = `{
+  "schemaVersion": 1,
+  "label": "Code By Frontier",
+  "message": "Vibe",
+  "color": "6b4a32",
+  "labelColor": "0a0a0a",
+  "style": "flat",
+  "attestation": {
+    "owner": "YUGOROU",
+    "repo": "codebyfrontier",
+    "agent": "vibe",
+    "model": "Mistral Vibe",
+    "harness": "vibe-cli",
+    "commit": "9f2c…",
+    "trailerRatio": 1,
+    "verifiedAt": "2026-12-04",
+    "expiresAt": "2027-12-04",
+    "evidence": "https://github.com/YUGOROU/codebyfrontier/commits/main"
+  }
+}`;
+---
+
+<Base
+  title="仕様"
+  description="Code By Frontier のバッジ、trailer の文法、レジストリのスキーマ、検証と失効の手順を定めた仕様書。"
+  path={PATHS.spec}
+>
+  <section class="band band--tight">
+    <div class="wrap">
+      <p class="eyebrow">Specification</p>
+      <h1>仕様</h1>
+      <p class="section-lead">
+        バッジの URL、コミットメッセージに書く trailer
+        の文法、レジストリのスキーマ、検証と失効の手順を定めます。実装がこの文書から外れたら、文書ではなく実装を直します。
+      </p>
+      <p class="hint mt-1">
+        Version {version} · 最終更新 {updated} · MIT
+      </p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="prose">
+        <h2 id="scope">1. 適用範囲</h2>
+        <p>
+          この文書は、{SITE.name} が発行する 2 種類のバッジ、配信する
+          JSON、レジストリへの登録手順を定めます。対象は {SITE.url}{' '}
+          が配信する成果物だけで、第三者が同じ名前で発行するものは含みません。
+        </p>
+        <p>
+          破壊的変更はバージョンを上げ、末尾の変更履歴に残します。バッジの見た目だけを変える変更はバージョンを上げません。
+        </p>
+
+        <h2 id="terms">2. 用語</h2>
+        <ul>
+          <li>
+            <strong>宣言（declaration）</strong>: 誰でも貼れる自己申告のバッジ。審査はありません。
+          </li>
+          <li>
+            <strong>検証（attestation）</strong>:
+            レジストリに登録され、レビューを経て発行されるバッジ。
+          </li>
+          <li>
+            <strong>trailer</strong>: コミットメッセージの末尾に置く <code>Key: value</code>{' '}
+            形式の行。
+          </li>
+          <li>
+            <strong>許可リスト</strong>: バッジを発行できるエージェントの一覧（
+            <code>src/data/agents.json</code>）。
+          </li>
+        </ul>
+
+        <h2 id="declaration">3. 宣言バッジ</h2>
+        <p>
+          <code>{SITE.url}/badges/&#123;agentId&#125;.svg</code> で配信します。agentId
+          は許可リストの id（{AGENTS.length} 種類）で、それ以外のパスは 404 を返します。内容は静的な
+          SVG で、エージェント名以外の情報を含みません。
+        </p>
+        <ul>
+          <li>審査はありません。誰でも貼れます。</li>
+          <li>有効期限はありません。貼った人が外すまで残ります。</li>
+          <li>サイトは内容の真偽を確認しません。責任は貼った人にあります。</li>
+          <li>
+            レスポンスは <code>image/svg+xml</code>、キャッシュは 1 時間です。
+          </li>
+        </ul>
+
+        <h2 id="attested">4. 検証済みバッジ</h2>
+        <p>
+          <code>{SITE.url}/verified/&#123;owner&#125;/&#123;repo&#125;.svg</code> で配信します。
+          レジストリに登録され、かつ配信可能と判定されたエントリだけが存在します。
+        </p>
+        <ul>
+          <li>
+            パスの <code>owner</code> と <code>repo</code>{' '}
+            は、登録時の表記と完全に一致させます（大文字小文字を区別します）。
+          </li>
+          <li>未登録・期限切れ・許可リスト外のエージェントは 404 を返します。</li>
+          <li>有効期限は検証日から {ATTESTATION_TTL_DAYS} 日です。</li>
+          <li>
+            レスポンスは <code>image/svg+xml</code>、キャッシュは 5 分です。
+          </li>
+        </ul>
+        <p>
+          バッジのメッセージはエージェント名です。モデル名やコミットはバッジに載せず、レジストリのページと
+          JSON で公開します。
+        </p>
+
+        <h2 id="trailer">5. trailer の文法</h2>
+        <p>コミットメッセージの最終段落に、次の 1 行を置きます。</p>
+        <div class="codeblock">
+          <button type="button" class="copy" data-copy>
+            コピー
+          </button>
+          <pre><code>{trailerSample}</code></pre>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">要素</th>
+                <th scope="col">必須</th>
+                <th scope="col">規則</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <code>Code-By-Frontier</code>
+                </th>
+                <td>はい</td>
+                <td>キー。大文字小文字は区別しませんが、この表記を推奨します。</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <code>agent</code>
+                </th>
+                <td>はい</td>
+                <td>許可リストの id と完全一致（小文字・ハイフン区切り）。</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <code>model</code>
+                </th>
+                <td>はい</td>
+                <td>モデル名。空白を含んでも構いません。</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <code>harness</code>
+                </th>
+                <td>はい</td>
+                <td>
+                  実行形態（<code>cli</code>、<code>vibe-cli</code>、<code>ide</code> など）。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li>
+            値は <code>;</code> で区切り、値の中に <code>;</code> を含めません。
+          </li>
+          <li>キーの順序は問いません。3 つのキーはすべて必須です。</li>
+          <li>1 コミットにつき 1 行です。複数ある場合は最後の行を採用します。</li>
+          <li>
+            接頭辞 <code>Code-By-Frontier:</code> は 1
+            行目から始めます。行の折り返しは許容しません。
+          </li>
+        </ul>
+        <p>実際のコミットメッセージは次のようになります。</p>
+        <div class="codeblock">
+          <button type="button" class="copy" data-copy>
+            コピー
+          </button>
+          <pre><code>{commitSample}</code></pre>
+        </div>
+
+        <h2 id="entry">6. レジストリのエントリ</h2>
+        <p>
+          実体は <code>src/data/registry.json</code> です。1 リポジトリにつき 1 エントリで、
+          <code>owner</code> と <code>repo</code> の組は重複できません。
+        </p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">フィールド</th>
+                <th scope="col">型</th>
+                <th scope="col">規則</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">
+                  <code>owner</code>
+                </th>
+                <td>string</td>
+                <td>GitHub のログイン名。表示にもそのまま使います。</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <code>repo</code>
+                </th>
+                <td>string</td>
+                <td>
+                  リポジトリ名。URL のパスに使うため、英数字と <code>-_.</code> のみ。
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <code>agentId</code>
+                </th>
+                <td>string</td>
+                <td>許可リストの id。一致しないものは配信しません。</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <code>model</code>
+                </th>
+                <td>string</td>
+                <td>使用したモデル名。空文字は不可。</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <code>harness</code>
+                </th>
+                <td>string</td>
+                <td>実行形態。空文字は不可。</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <code>commit</code>
+                </th>
+                <td>string</td>
+                <td>
+                  検証対象のコミット。40 桁の小文字 16 進。公開前は <code>PENDING</code>。
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <code>trailerRatio</code>
+                </th>
+                <td>number</td>
+                <td>trailer 付きコミットの比率（0–1）。{ratioPercent}% 未満は配信しません。</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <code>verifiedAt</code>
+                </th>
+                <td>string</td>
+                <td>
+                  検証日。<code>YYYY-MM-DD</code>。
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <code>expiresAt</code>
+                </th>
+                <td>string</td>
+                <td>
+                  有効期限。<code>verifiedAt</code> + {ATTESTATION_TTL_DAYS} 日と一致すること。
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  <code>evidence</code>
+                </th>
+                <td>string</td>
+                <td>
+                  証跡の URL（<code>https</code>）。コミット、PR、比較ビューのいずれか。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="feeds">7. 配信する JSON</h2>
+        <p>
+          リポジトリごとの JSON は shields.io の endpoint
+          バッジがそのまま読める形式です。未知のフィールドは shields.io
+          が無視するため、検証の内訳を同じファイルに含めています。
+        </p>
+        <div class="codeblock">
+          <button type="button" class="copy" data-copy>
+            コピー
+          </button>
+          <pre><code>{feedSample}</code></pre>
+        </div>
+        <ul>
+          <li>
+            <code>/attestations/&#123;owner&#125;/&#123;repo&#125;.json</code> — 1
+            リポジトリ分。未登録は 404 と <code>&#123;"error":"not_found"&#125;</code>。
+          </li>
+          <li>
+            <code>/attestations/index.json</code> — 配信中の全エントリと、<code>policy</code>（
+            <code>ttlDays</code>、<code>trailerRatioFloor</code>、<code>agents</code>）。
+          </li>
+          <li>
+            どちらも <code>Cache-Control: public, max-age=300</code>{' '}
+            です。失効は次のビルドで反映されます。
+          </li>
+        </ul>
+
+        <h2 id="process">8. 検証の手順</h2>
+        <ol>
+          <li>コミットメッセージに trailer を書きます（5 節）。</li>
+          <li>
+            <code>src/data/registry.json</code> に 1 エントリを追加し、Pull Request を出します。
+          </li>
+          <li>
+            CI が形式・許可リスト・重複・期限・比率を検査します（
+            <code>npm run verify:registry</code>）。
+          </li>
+          <li>レビュー担当が証跡を確認します。</li>
+          <li>マージするとビルドが走り、バッジと JSON が配信されます。</li>
+          <li>{ATTESTATION_TTL_DAYS} 日後に失効するため、必要なら再検証して更新します。</li>
+        </ol>
+        <p>どこまでを機械が見て、どこからを人が見るかを分けています。</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">確認すること</th>
+                <th scope="col">担当</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">スキーマ、SHA の形式、日付の整合、重複、許可リスト</th>
+                <td>CI</td>
+              </tr>
+              <tr>
+                <th scope="row">対象コミットの実在と、trailer の有無</th>
+                <td>レビュー</td>
+              </tr>
+              <tr>
+                <th scope="row">trailer 付きコミットの比率（{ratioPercent}% 以上）</th>
+                <td>レビュー</td>
+              </tr>
+              <tr>
+                <th scope="row">エージェントとモデルの組み合わせが妥当か</th>
+                <td>レビュー</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="expiry">9. 失効と更新</h2>
+        <p>
+          検証済みバッジは {ATTESTATION_TTL_DAYS} 日で失効します。期限を過ぎたエントリは、バッジも
+          JSON も 404
+          になります。レジストリからエントリを消すのではなく、配信の判定で落とすため、記録は残ります。
+        </p>
+        <ul>
+          <li>
+            更新は新しいコミットで再検証し、<code>commit</code>、<code>verifiedAt</code>、
+            <code>expiresAt</code> を書き換える Pull Request です。
+          </li>
+          <li>取り下げはエントリの削除で行います。削除は次のビルドで反映されます。</li>
+          <li>
+            バッジは消えても README の Markdown
+            は残るため、貼った側では代替の文言を表示できません。気づいたら外してください。
+          </li>
+        </ul>
+
+        <h2 id="limits">10. この仕様が保証しないこと</h2>
+        <ul>
+          <li>
+            コードの品質、セキュリティ、保守性。バッジは主張の整理であって品質の証明ではありません。
+          </li>
+          <li>人間が関与していないこと。レビューや手直しは普通にあり得ます。</li>
+          <li>宣言バッジの内容。審査のない自己申告です。</li>
+          <li>
+            trailer の網羅性。比率が {ratioPercent}% 未満のコミットが残っている可能性はあります。
+          </li>
+          <li>将来の状態。検証済みバッジは {ATTESTATION_TTL_DAYS} 日で失効します。</li>
+          <li>リポジトリ全体の authorship。対象は検証したコミットまでの履歴です。</li>
+        </ul>
+
+        <h2 id="changelog">11. 変更履歴</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">日付</th>
+                <th scope="col">版</th>
+                <th scope="col">内容</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">{updated}</th>
+                <td>{version}</td>
+                <td>初版。2 種類のバッジ、trailer 文法、レジストリ、失効を定めた。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="pager">
+        <a class="pill pill--ghost pill--small" href={PATHS.registry}>
+          レジストリ
+          <span class="pill__arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+        <a class="pill pill--ghost pill--small" href={PATHS.agents}>
+          対応エージェント
+          <span class="pill__arrow" aria-hidden="true">
+            →
+          </span>
+        </a>
+        <a
+          class="pill pill--ghost pill--small"
+          href={`${SITE.repo}/blob/main/src/data/registry.json`}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          registry.json
+          <span class="pill__arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <p class="visually-hidden" role="status" aria-live="polite" data-status></p>
+</Base>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="352" height="96" viewBox="0 0 352 96" role="img" aria-label="Code By Frontier">
+<g transform="translate(8,16)">
+<rect width="64" height="64" rx="14" fill="#0a0a0a"/>
+<path d="M25.5 25v-4.6a4.4 4.4 0 0 1 4.4-4.4h4.2a4.4 4.4 0 0 1 4.4 4.4V25" fill="none" stroke="#fdfdfb" stroke-width="3.3" stroke-linecap="round"/><rect x="11" y="24" width="42" height="25.5" rx="4.5" fill="#fdfdfb"/><rect x="11" y="32.3" width="42" height="1.8" fill="#0a0a0a"/><rect x="26.6" y="29.6" width="10.8" height="11" rx="2" fill="#0a0a0a"/><rect x="29.2" y="32.2" width="5.6" height="5.8" rx="0.8" fill="#fdfdfb"/>
+</g>
+<text x="90" y="57.6" fill="#0a0a0a" font-family="'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="26" textLength="250" lengthAdjust="spacingAndGlyphs">CODE BY FRONTIER</text>
+</svg>
