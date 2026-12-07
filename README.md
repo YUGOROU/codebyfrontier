@@ -1,6 +1,6 @@
 # Code By Frontier
 
-[![Code By Frontier: verified](https://codebyfrontier.yugoito.dev/verified/YUGOROU/codebyfrontier.svg)](https://codebyfrontier.yugoito.dev/registry/)
+[![Code By Frontier](https://codebyfrontier.yugoito.dev/badges/vibe.svg)](https://codebyfrontier.yugoito.dev/)
 
 フロンティアのコーディングエージェントで書かれたことを示すバッジと、その主張を検証して公開する小さなレジストリです。
 
@@ -78,7 +78,7 @@ scripts/         アセット生成とレジストリ検査
 
 ## このサイト自身について
 
-このリポジトリもレジストリに登録し、同じバッジを貼っています。ルールを自分に適用しない仕組みは信用されないため、ビルドと運用も同じ基準で動かしています。外部フォント・解析タグ・CDN は読み込まず、本番のみ CSP を付けています。
+このリポジトリ自身も同じ基準で扱う方針です。ただし登録は `PENDING` のままにしてあり、検証の方法を別に定めたうえで公開します。それまでは宣言バッジだけを貼ります。外部フォント・解析タグ・CDN は読み込まず、本番のみ CSP を付けています。
 
 ## ライセンス
 
